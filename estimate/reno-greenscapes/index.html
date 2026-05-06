@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reno GreenScapes – Free Estimate</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: #0E182C;
+    color: #fff;
+    padding: 0;
+  }
+
+  .calc-wrapper {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 24px 16px 36px;
+  }
+
+  .calc-eyebrow {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8ab61a;
+    margin-bottom: 12px;
+  }
+
+  .calc-headline {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: #ffffff;
+  }
+
+  .calc-subhead {
+    text-align: center;
+    font-size: 13px;
+    color: #a0b0c0;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .calc-card {
+    background: #162032;
+    border: 1px solid #1e3050;
+    border-radius: 14px;
+    padding: 24px 22px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: #1e3050;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #37ca37, #8ab61a);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* STEP INDICATORS */
+  .step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1e3050;
+    transition: background 0.3s;
+  }
+
+  .step-dot.active { background: #8ab61a; }
+  .step-dot.done { background: #37ca37; }
+
+  /* STEPS */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8ab61a;
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .step-hint {
+    font-size: 13px;
+    color: #6080a0;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  /* SERVICE CARDS — multi-select */
+  .service-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .service-card {
+    background: #0E182C;
+    border: 2px solid #1e3050;
+    border-radius: 12px;
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+  }
+
+  .service-card:hover { border-color: #8ab61a; }
+  .service-card.selected { border-color: #37ca37; background: #0d2010; }
+
+  .service-card .check-badge {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #37ca37;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .service-card.selected .check-badge { display: block; }
+
+  .service-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .service-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .service-rate {
+    font-size: 11px;
+    color: #8ab61a;
+  }
+
+  /* SELECTED SERVICES SUMMARY BADGE */
+  .selected-summary {
+    background: #0d2010;
+    border: 1px solid #37ca37;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #8ab61a;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    display: none;
+  }
+
+  .selected-summary strong { color: #37ca37; }
+
+  /* SIZE INPUTS PER SERVICE */
+  .service-size-block {
+    background: #0E182C;
+    border: 1px solid #1e3050;
+    border-radius: 12px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+  }
+
+  .service-size-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .service-size-label .svc-icon { font-size: 20px; }
+
+  .service-size-sublabel {
+    font-size: 12px;
+    color: #6080a0;
+    margin-bottom: 14px;
+  }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 20px; }
+
+  .input-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a0b0c0;
+    margin-bottom: 8px;
+  }
+
+  .input-field {
+    width: 100%;
+    background: #0E182C;
+    border: 2px solid #1e3050;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 16px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+
+  .input-field:focus { border-color: #8ab61a; }
+  .input-field::placeholder { color: #3a5070; }
+
+  /* SIZE BUTTONS */
+  .size-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .size-btn {
+    background: #0E182C;
+    border: 2px solid #1e3050;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #a0b0c0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .size-btn:hover { border-color: #8ab61a; color: #fff; }
+  .size-btn.selected { border-color: #37ca37; color: #37ca37; background: #0d2010; }
+
+  /* ESTIMATE DISPLAY */
+  .estimate-box {
+    background: linear-gradient(135deg, #0d2010 0%, #0a1a08 100%);
+    border: 2px solid #37ca37;
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .estimate-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8ab61a;
+    margin-bottom: 6px;
+  }
+
+  .estimate-range {
+    font-size: 36px;
+    font-weight: 900;
+    color: #37ca37;
+    line-height: 1;
+    margin-bottom: 4px;
+    transition: all 0.3s ease;
+  }
+
+  .estimate-note {
+    font-size: 12px;
+    color: #6080a0;
+    margin-bottom: 14px;
+  }
+
+  .estimate-breakdown {
+    text-align: left;
+    border-top: 1px solid #1a3020;
+    padding-top: 14px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #a0b0c0;
+    margin-bottom: 6px;
+  }
+
+  .breakdown-row.subtotal {
+    font-weight: 600;
+    color: #8ab61a;
+    border-top: 1px dashed #1a3020;
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+
+  .breakdown-row.total {
+    font-weight: 700;
+    color: #fff;
+    font-size: 15px;
+    border-top: 2px solid #1a3020;
+    padding-top: 10px;
+    margin-top: 6px;
+  }
+
+  /* UPSELL SECTION */
+  .upsell-section {
+    margin-bottom: 24px;
+  }
+
+  .upsell-header {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .upsell-subtext {
+    font-size: 12px;
+    color: #6080a0;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .upsell-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0E182C;
+    border: 2px solid #1e3050;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+
+  .upsell-item.added {
+    border-color: #37ca37;
+    background: #0d2010;
+  }
+
+  .upsell-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .upsell-icon { font-size: 20px; flex-shrink: 0; }
+
+  .upsell-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .upsell-desc {
+    font-size: 11px;
+    color: #6080a0;
+    margin-top: 2px;
+  }
+
+  .upsell-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .upsell-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #8ab61a;
+    white-space: nowrap;
+  }
+
+  .upsell-btn {
+    background: transparent;
+    border: 2px solid #8ab61a;
+    border-radius: 8px;
+    color: #8ab61a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .upsell-btn:hover { background: #8ab61a; color: #fff; }
+
+  .upsell-item.added .upsell-btn {
+    background: #37ca37;
+    border-color: #37ca37;
+    color: #fff;
+  }
+
+  /* LEAD CAPTURE */
+  .unlock-intro {
+    font-size: 14px;
+    color: #a0b0c0;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+
+  .unlock-intro strong { color: #fff; }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, #37ca37, #8ab61a);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 16px 24px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    text-align: center;
+    letter-spacing: 0.3px;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-block;
+    background: transparent;
+    color: #8ab61a;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 0;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 8px;
+  }
+
+  /* SUCCESS */
+  .success-box {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success-icon { font-size: 44px; margin-bottom: 12px; }
+
+  .success-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #37ca37;
+    margin-bottom: 10px;
+  }
+
+  .success-body {
+    font-size: 15px;
+    color: #a0b0c0;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .success-estimate {
+    font-size: 30px;
+    font-weight: 900;
+    color: #37ca37;
+    margin-bottom: 4px;
+  }
+
+  .success-service {
+    font-size: 14px;
+    color: #8ab61a;
+    margin-bottom: 24px;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: #3a5070;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* ERROR */
+  .error-msg {
+    color: #ff6b6b;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* PULSE ANIMATION on price update */
+  @keyframes pricePulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.06); color: #fff; }
+    100% { transform: scale(1); }
+  }
+  .price-pulse { animation: pricePulse 0.35s ease; }
+
+  @media (max-width: 480px) {
+    .calc-card { padding: 18px 14px; }
+    .service-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .calc-headline { font-size: 22px; }
+    .estimate-range { font-size: 34px; }
+    .upsell-right { flex-direction: column; align-items: flex-end; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="calc-wrapper">
+
+  <div class="calc-eyebrow">FREE INSTANT ESTIMATE</div>
+  <h2 class="calc-headline">What Will Your Project Cost?</h2>
+  <p class="calc-subhead">Get a real ballpark in under 60 seconds — no waiting, no back-and-forth. Select one or more services and we'll build your full estimate right now.</p>
+
+  <div class="calc-card">
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+    </div>
+
+    <!-- Step Indicators -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+      <div class="step-dot" id="dot4"></div>
+    </div>
+
+    <!-- ─── STEP 1: Multi-Service Selection ──────────────────────────── -->
+    <div class="step active" id="step1">
+      <div class="step-label">Step 1 of 3</div>
+      <div class="step-title">What can we help you with?</div>
+      <p class="step-hint">Select all the services you need — we'll build one combined estimate for everything.</p>
+
+      <div class="service-grid">
+        <div class="service-card" id="scard-mowing" onclick="toggleService('mowing', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">🌿</div>
+          <div class="service-name">Lawn Mowing</div>
+          <div class="service-rate">From $45</div>
+        </div>
+        <div class="service-card" id="scard-sod" onclick="toggleService('sod', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">🟩</div>
+          <div class="service-name">Sod Installation</div>
+          <div class="service-rate">From $500</div>
+        </div>
+        <div class="service-card" id="scard-cleanup" onclick="toggleService('cleanup', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">🍂</div>
+          <div class="service-name">Landscape Cleanup</div>
+          <div class="service-rate">From $150</div>
+        </div>
+        <div class="service-card" id="scard-irrigation" onclick="toggleService('irrigation', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">💧</div>
+          <div class="service-name">Irrigation Setup</div>
+          <div class="service-rate">From $400</div>
+        </div>
+        <div class="service-card" id="scard-trimming" onclick="toggleService('trimming', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">✂️</div>
+          <div class="service-name">Shrub &amp; Tree Trimming</div>
+          <div class="service-rate">From $120</div>
+        </div>
+        <div class="service-card" id="scard-xeriscape" onclick="toggleService('xeriscape', this)">
+          <div class="check-badge">✓</div>
+          <div class="service-icon">🪨</div>
+          <div class="service-name">Xeriscape / Rock</div>
+          <div class="service-rate">From $800</div>
+        </div>
+      </div>
+
+      <div class="selected-summary" id="selectedSummary"></div>
+
+      <p class="error-msg" id="err1">Please select at least one service to continue.</p>
+      <button class="btn-primary" onclick="goToStep(2)" style="margin-top:20px">Next — Enter Sizes →</button>
+    </div>
+
+    <!-- ─── STEP 2: Size Input Per Service ───────────────────────────── -->
+    <div class="step" id="step2">
+      <div class="step-label">Step 2 of 3</div>
+      <div class="step-title">Tell us about each service</div>
+      <p class="step-hint">Enter the size for each service you selected. Don't know the exact number? Use the quick buttons — we'll get you close enough for a solid estimate.</p>
+
+      <div id="serviceSizeInputs"></div>
+
+      <p class="error-msg" id="err2">Please fill in a size for each service above.</p>
+      <button class="btn-primary" onclick="goToStep(3)">See My Full Estimate →</button>
+      <br>
+      <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+    </div>
+
+    <!-- ─── STEP 3: Estimate + Upsells + Lead Capture ─────────────── -->
+    <div class="step" id="step3">
+      <div class="step-label">Step 3 of 3</div>
+      <div class="step-title">Here's Your Full Estimate</div>
+      <p class="step-hint">Based on what you told us, here's a combined ballpark for your entire project. Final price confirmed on-site.</p>
+
+      <!-- Live Estimate Display -->
+      <div class="estimate-box">
+        <div class="estimate-label">Your Estimated Investment</div>
+        <div class="estimate-range" id="estimateDisplay">$0</div>
+        <div class="estimate-note">Estimates are approximate — final price confirmed on-site</div>
+        <div class="estimate-breakdown" id="breakdownBox"></div>
+      </div>
+
+      <!-- Upsell Section -->
+      <div class="upsell-section" id="upsellSection">
+        <div class="upsell-header">💡 While we're out there — want to add anything?</div>
+        <p class="upsell-subtext">A lot of our Reno customers bundle these in to save a second visit. Your total updates instantly when you add something.</p>
+        <div id="upsellList"></div>
+      </div>
+
+      <!-- Lead Capture -->
+      <p class="unlock-intro">
+        <strong>Where should we send this estimate?</strong> Drop your info below and a Reno GreenScapes team member will follow up within 24 hours to confirm your price and get you on the schedule.
+      </p>
+
+      <div class="input-group">
+        <label class="input-label">First Name</label>
+        <input type="text" class="input-field" id="firstName" placeholder="Your first name" oninput="checkConsentAndValidate()">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Phone Number</label>
+        <input type="tel" class="input-field" id="phoneNum" placeholder="(775) 555-0100" oninput="checkConsentAndValidate()">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Email Address</label>
+        <input type="email" class="input-field" id="emailAddr" placeholder="you@example.com" oninput="checkConsentAndValidate()">
+      </div>
+      <!-- SMS Consent Checkbox (required for A2P/carrier compliance) -->
+      <div style="margin: 16px 0 8px; display:flex; align-items:flex-start; gap:10px;">
+        <input type="checkbox" id="smsConsent" style="margin-top:3px; width:18px; height:18px; accent-color:#37ca37; flex-shrink:0; cursor:pointer;" onchange="checkConsentAndValidate()">
+        <label for="smsConsent" style="font-size:12px; color:#a0b0c0; line-height:1.5; cursor:pointer;">
+          I agree to receive text messages from Reno GreenScapes regarding my estimate, appointment confirmations, and service reminders. Message frequency varies. Message &amp; data rates may apply. Reply <strong style="color:#fff;">STOP</strong> to unsubscribe at any time. View our <a href="https://renogreenscapes.com/privacy" target="_blank" style="color:#37ca37;">Privacy Policy</a>.
+        </label>
+      </div>
+
+      <p class="error-msg" id="errContact">Please fill in your name, phone, and email.</p>
+      <p class="error-msg" id="errConsent" style="display:none;">Please check the box above to agree to receive text messages.</p>
+
+      <button class="btn-primary" id="submitBtn" onclick="submitLead()" disabled style="opacity:0.5;">📩 Send My Estimate &amp; Get on the Schedule</button>
+      <br>
+      <button class="btn-secondary" onclick="goToStep(2)">← Back</button>
+
+      <p class="disclaimer">We respect your privacy. Your info is never sold or shared. SMS consent is not a condition of purchase. You may also reach us at (775) 204-8699.</p>
+    </div>
+
+    <!-- ─── STEP 4: Success ───────────────────────────────────────── -->
+    <div class="step" id="step4">
+      <div class="success-box">
+        <div class="success-icon">🌿</div>
+        <div class="success-title">You're All Set!</div>
+        <div class="success-estimate" id="successEstimate">$0</div>
+        <div class="success-service" id="successService"></div>
+        <p class="success-body">
+          Your estimate has been sent to your phone and email. A Reno GreenScapes team member will reach out within 24 hours to confirm your price and get you on the schedule.<br><br>
+          <strong style="color:#fff">Want to lock in your date right now?</strong>
+        </p>
+        <button class="btn-primary" onclick="scrollToBooking()">📅 Book My Appointment Now</button>
+        <br>
+        <button class="btn-secondary" onclick="resetCalc()">Start a New Estimate</button>
+      </div>
+    </div>
+
+  </div><!-- /calc-card -->
+</div><!-- /calc-wrapper -->
+
+<script>
+  // ─── STATE ───────────────────────────────────────────────────────────────────
+  let selectedServices = {}; // { serviceKey: true/false }
+  let addons = {};
+  let currentStep = 1;
+
+  const serviceConfig = {
+    mowing:     { name: 'Lawn Mowing',             icon: '🌿', unit: 'sqft',  rate: 0.007, min: 45,  label: 'sq ft',   sizes: [400, 1500, 3000, 6000], sizeLabels: ['Small (<500 sq ft)', 'Medium (~1,500 sq ft)', 'Large (~3,000 sq ft)', 'XL (~6,000 sq ft)'] },
+    sod:        { name: 'Sod Installation',         icon: '🟩', unit: 'sqft',  rate: 1.85,  min: 500, label: 'sq ft',   sizes: [200, 500, 1000, 2000],  sizeLabels: ['Small (~200 sq ft)', 'Medium (~500 sq ft)', 'Large (~1,000 sq ft)', 'XL (~2,000 sq ft)'] },
+    cleanup:    { name: 'Landscape Cleanup',        icon: '🍂', unit: 'sqft',  rate: 0.05,  min: 150, label: 'sq ft',   sizes: [400, 1500, 3000, 6000], sizeLabels: ['Small (<500 sq ft)', 'Medium (~1,500 sq ft)', 'Large (~3,000 sq ft)', 'XL (~6,000 sq ft)'] },
+    irrigation: { name: 'Irrigation Setup',         icon: '💧', unit: 'sqft',  rate: 0.12,  min: 400, label: 'sq ft',   sizes: [500, 1500, 3000, 5000], sizeLabels: ['Small (~500 sq ft)', 'Medium (~1,500 sq ft)', 'Large (~3,000 sq ft)', 'XL (~5,000 sq ft)'] },
+    trimming:   { name: 'Shrub & Tree Trimming',    icon: '✂️', unit: 'shrub', rate: 18,    min: 120, label: 'shrubs',  sizes: [5, 10, 20, 35],         sizeLabels: ['Small (5)', 'Medium (10)', 'Large (20)', 'XL (35+)'] },
+    xeriscape:  { name: 'Xeriscape / Rock Install', icon: '🪨', unit: 'sqft',  rate: 0.90,  min: 800, label: 'sq ft',   sizes: [200, 500, 1000, 2000],  sizeLabels: ['Small (~200 sq ft)', 'Medium (~500 sq ft)', 'Large (~1,000 sq ft)', 'XL (~2,000 sq ft)'] }
+  };
+
+  // All possible add-ons — deduplicated pool shown based on selected services
+  const allAddons = [
+    { key: 'maintenance', icon: '📅', name: 'Monthly Maintenance Plan',       desc: 'Regular upkeep — lock in your crew now',                    price: 150, label: '+$150/mo', services: ['mowing','cleanup','irrigation','trimming','xeriscape','sod'] },
+    { key: 'edging',      icon: '✂️', name: 'Edging & Bed Detailing',          desc: 'Clean lines make the whole yard look sharp',                 price: 75,  label: '+$75',     services: ['mowing','sod','cleanup'] },
+    { key: 'aeration',    icon: '🌱', name: 'Spring Aeration & Overseeding',   desc: 'Get your lawn ready for the season',                         price: 175, label: '+$175',    services: ['mowing'] },
+    { key: 'lighting',    icon: '💡', name: 'Low-Voltage Landscape Lighting',  desc: 'Highlight your best features day and night',                 price: 800, label: '+$800',    services: ['mowing','sod','cleanup','irrigation','trimming','xeriscape'] },
+    { key: 'mulch',       icon: '🪵', name: 'Fresh Mulch & Rock Refresh',      desc: 'Makes the whole yard look brand new — fast and affordable',  price: 120, label: '+$120',    services: ['cleanup','trimming','irrigation'] },
+    { key: 'drip',        icon: '💧', name: 'Drip Irrigation System',          desc: 'Water-smart system — perfect for Reno\'s dry climate',       price: 500, label: '+$500',    services: ['sod','xeriscape'] }
+  ];
+
+  // ─── SERVICE TOGGLE ──────────────────────────────────────────────────────────
+  function toggleService(service, el) {
+    if (selectedServices[service]) {
+      delete selectedServices[service];
+      el.classList.remove('selected');
+    } else {
+      selectedServices[service] = true;
+      el.classList.add('selected');
+    }
+    updateSelectedSummary();
+    document.getElementById('err1').style.display = 'none';
+  }
+
+  function updateSelectedSummary() {
+    const keys = Object.keys(selectedServices);
+    const summary = document.getElementById('selectedSummary');
+    if (keys.length === 0) {
+      summary.style.display = 'none';
+      return;
+    }
+    const names = keys.map(k => serviceConfig[k].name).join(', ');
+    summary.style.display = 'block';
+    summary.innerHTML = '<strong>' + keys.length + ' service' + (keys.length > 1 ? 's' : '') + ' selected:</strong> ' + names;
+  }
+
+  // ─── BUILD STEP 2 INPUTS ─────────────────────────────────────────────────────
+  function buildSizeInputs() {
+    const keys = Object.keys(selectedServices);
+    let html = '';
+    keys.forEach(key => {
+      const cfg = serviceConfig[key];
+      const inputId = 'size-' + key;
+      const isShurb = cfg.unit === 'shrub';
+      html += `
+        <div class="service-size-block">
+          <div class="service-size-label">
+            <span class="svc-icon">${cfg.icon}</span>
+            <span>${cfg.name}</span>
+          </div>
+          <div class="service-size-sublabel">${isShurb ? 'How many shrubs or trees?' : 'Approximate square footage'}</div>
+          <input type="number" class="input-field" id="${inputId}" placeholder="${isShurb ? 'e.g. 12' : 'e.g. 2500'}" oninput="liveUpdateEstimate()">
+          <div class="size-buttons" style="margin-top:10px">
+            ${cfg.sizes.map((s, i) => `<button class="size-btn" onclick="setSize('${key}', ${s}, this)">${cfg.sizeLabels[i]}</button>`).join('')}
+          </div>
+        </div>`;
+    });
+    document.getElementById('serviceSizeInputs').innerHTML = html;
+  }
+
+  // ─── STEP NAVIGATION ─────────────────────────────────────────────────────────
+  function goToStep(n) {
+    // Validate step 1
+    if (n === 2) {
+      if (Object.keys(selectedServices).length === 0) {
+        document.getElementById('err1').style.display = 'block';
+        return;
+      }
+      buildSizeInputs();
+    }
+
+    // Validate step 2
+    if (n === 3) {
+      const keys = Object.keys(selectedServices);
+      let valid = true;
+      keys.forEach(key => {
+        const val = parseInt(document.getElementById('size-' + key).value);
+        if (!val || val < 1) valid = false;
+      });
+      if (!valid) {
+        document.getElementById('err2').style.display = 'block';
+        return;
+      }
+      document.getElementById('err2').style.display = 'none';
+      buildEstimateDisplay();
+      buildUpsells();
+    }
+
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    currentStep = n;
+    updateProgress(n);
+  }
+
+  function updateProgress(n) {
+    const pct = [25, 55, 80, 100];
+    document.getElementById('progressFill').style.width = pct[n - 1] + '%';
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.classList.remove('active', 'done');
+      if (i < n) dot.classList.add('done');
+      else if (i === n) dot.classList.add('active');
+    }
+  }
+
+  // ─── SIZE SHORTCUTS ───────────────────────────────────────────────────────────
+  function setSize(serviceKey, val, btn) {
+    document.getElementById('size-' + serviceKey).value = val;
+    // Only deselect size buttons within this service block
+    const block = btn.closest('.service-size-block');
+    block.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    liveUpdateEstimate();
+  }
+
+  function liveUpdateEstimate() {
+    if (currentStep === 3) buildEstimateDisplay();
+  }
+
+  // ─── ESTIMATE CALCULATION ─────────────────────────────────────────────────────
+  function calcServiceBase(key) {
+    const cfg = serviceConfig[key];
+    const inputEl = document.getElementById('size-' + key);
+    if (!inputEl) return cfg.min;
+    const qty = parseInt(inputEl.value) || 0;
+    return Math.max(qty * cfg.rate, cfg.min);
+  }
+
+  function calcAddonTotal() {
+    return Object.values(addons).reduce((sum, a) => sum + (a.active ? a.price : 0), 0);
+  }
+
+  function getRange(total) {
+    const low  = Math.round(total * 0.90 / 5) * 5;
+    const high = Math.round(total * 1.15 / 5) * 5;
+    return { low, high };
+  }
+
+  function buildEstimateDisplay() {
+    const keys = Object.keys(selectedServices);
+    let serviceTotal = 0;
+    let breakdownHtml = '';
+
+    keys.forEach(key => {
+      const base = calcServiceBase(key);
+      serviceTotal += base;
+      breakdownHtml += `<div class="breakdown-row"><span>${serviceConfig[key].icon} ${serviceConfig[key].name}</span><span>$${Math.round(base).toLocaleString()}</span></div>`;
+    });
+
+    if (keys.length > 1) {
+      breakdownHtml += `<div class="breakdown-row subtotal"><span>Services Subtotal</span><span>$${Math.round(serviceTotal).toLocaleString()}</span></div>`;
+    }
+
+    const addonTotal = calcAddonTotal();
+    Object.values(addons).forEach(a => {
+      if (a.active) {
+        breakdownHtml += `<div class="breakdown-row"><span>${a.icon} ${a.name}</span><span>${a.label}</span></div>`;
+      }
+    });
+
+    const grandTotal = serviceTotal + addonTotal;
+    const { low, high } = getRange(grandTotal);
+
+    const display = document.getElementById('estimateDisplay');
+    display.textContent = '$' + low.toLocaleString() + ' – $' + high.toLocaleString();
+    display.classList.remove('price-pulse');
+    void display.offsetWidth;
+    display.classList.add('price-pulse');
+
+    if (addonTotal > 0 || keys.length > 1) {
+      breakdownHtml += `<div class="breakdown-row total"><span>Estimated Total</span><span>$${low.toLocaleString()} – $${high.toLocaleString()}</span></div>`;
+    }
+
+    document.getElementById('breakdownBox').innerHTML = breakdownHtml;
+
+    // Update success screen
+    document.getElementById('successEstimate').textContent = '$' + low.toLocaleString() + ' – $' + high.toLocaleString();
+    const serviceNames = keys.map(k => serviceConfig[k].name).join(' + ');
+    document.getElementById('successService').textContent = serviceNames;
+  }
+
+  // ─── UPSELLS — deduplicated pool from all selected services ──────────────────
+  function buildUpsells() {
+    addons = {};
+    const selectedKeys = Object.keys(selectedServices);
+
+    // Collect unique add-ons relevant to any selected service
+    const relevantAddons = allAddons.filter(u =>
+      u.services.some(s => selectedKeys.includes(s))
+    );
+
+    let html = '';
+    relevantAddons.forEach(u => {
+      addons[u.key] = { active: false, price: u.price, name: u.name, label: u.label, icon: u.icon };
+      html += `
+        <div class="upsell-item" id="upsell-${u.key}">
+          <div class="upsell-left">
+            <div class="upsell-icon">${u.icon}</div>
+            <div>
+              <div class="upsell-name">${u.name}</div>
+              <div class="upsell-desc">${u.desc}</div>
+            </div>
+          </div>
+          <div class="upsell-right">
+            <div class="upsell-price">${u.label}</div>
+            <button class="upsell-btn" id="ubtn-${u.key}" onclick="toggleUpsell('${u.key}')">Add</button>
+          </div>
+        </div>`;
+    });
+
+    const upsellSection = document.getElementById('upsellSection');
+    if (relevantAddons.length === 0) {
+      upsellSection.style.display = 'none';
+    } else {
+      upsellSection.style.display = 'block';
+      document.getElementById('upsellList').innerHTML = html;
+    }
+  }
+
+  function toggleUpsell(key) {
+    addons[key].active = !addons[key].active;
+    const item = document.getElementById('upsell-' + key);
+    const btn  = document.getElementById('ubtn-' + key);
+    if (addons[key].active) {
+      item.classList.add('added');
+      btn.textContent = '✓ Added';
+    } else {
+      item.classList.remove('added');
+      btn.textContent = 'Add';
+    }
+    buildEstimateDisplay();
+  }
+
+  // ─── LEAD SUBMIT ─────────────────────────────────────────────────────────────
+  function checkConsentAndValidate() {
+    const name    = document.getElementById('firstName').value.trim();
+    const phone   = document.getElementById('phoneNum').value.trim();
+    const email   = document.getElementById('emailAddr').value.trim();
+    const consent = document.getElementById('smsConsent').checked;
+    const btn     = document.getElementById('submitBtn');
+    if (name && phone && email && consent) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+    }
+  }
+
+  const GHL_ESTIMATE_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/R3PsbtIvxJoFBaTmieQe/webhook-trigger/db03a459-ebbe-494e-b38d-8d24d3e90b73';
+
+  function submitLead() {
+    const name    = document.getElementById('firstName').value.trim();
+    const phone   = document.getElementById('phoneNum').value.trim();
+    const email   = document.getElementById('emailAddr').value.trim();
+    const consent = document.getElementById('smsConsent').checked;
+    if (!name || !phone || !email) {
+      document.getElementById('errContact').style.display = 'block';
+      return;
+    }
+    if (!consent) {
+      document.getElementById('errConsent').style.display = 'block';
+      return;
+    }
+    document.getElementById('errConsent').style.display = 'none';
+    document.getElementById('errContact').style.display = 'none';
+
+    // Build payload for GHL webhook
+    var serviceNames = Object.keys(selectedServices).map(function(k) { return serviceConfig[k].name; });
+    var estimateText = document.getElementById('estimateDisplay') ? document.getElementById('estimateDisplay').innerText : '';
+    var payload = {
+      firstName:     name,
+      phone:         phone,
+      email:         email,
+      services:      serviceNames.join(', '),
+      estimateRange: estimateText,
+      smsConsent:    consent,
+      source:        'RGS Estimate Calculator',
+      timestamp:     new Date().toISOString()
+    };
+
+    // POST to GHL — non-blocking (fire and forget)
+    fetch(GHL_ESTIMATE_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(function(err) {
+      console.warn('Webhook post failed (non-blocking):', err);
+    });
+
+    goToStep(4);
+  }
+
+  function scrollToBooking() {
+    // Look for the Booking App section on the same /apps page
+    var target = document.getElementById('rgs-booking-app')
+             || document.getElementById('booking-app')
+             || document.querySelector('[data-section="booking"]');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      // Fallback: scroll down the page to reach the Booking App below
+      window.scrollBy({ top: window.innerHeight * 1.5, behavior: 'smooth' });
+    }
+  }
+
+  // ─── RESET ────────────────────────────────────────────────────────────────────
+  function resetCalc() {
+    selectedServices = {};
+    addons = {};
+    document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('selectedSummary').style.display = 'none';
+    document.getElementById('serviceSizeInputs').innerHTML = '';
+    document.getElementById('firstName').value = '';
+    document.getElementById('phoneNum').value = '';
+    document.getElementById('emailAddr').value = '';
+    document.getElementById('upsellList').innerHTML = '';
+    goToStep(1);
+  }
+</script>
+</body>
+</html>
